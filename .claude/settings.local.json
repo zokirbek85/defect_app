@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter --version:*)",
+      "Bash(cmd.exe /c deploy.bat)",
+      "Bash(flutter build:*)",
+      "Bash(flutter pub get:*)",
+      "Bash(dir:*)",
+      "Bash(curl:*)",
+      "Bash(flutter pub run:*)",
+      "Bash(cmd /c \"dir /s /b %LOCALAPPDATA%\\Pub\\Cache\\hosted\\pub.dev\\sqflite_common_ffi_web*\")",
+      "Bash(ssh root@erp.maxdoors.uz \"head -20 /etc/nginx/nginx.conf\")",
+      "Bash(ssh root@erp.maxdoors.uz \"head -30 /etc/nginx/nginx.conf | grep -E ''^user|^#user|events''\")",
+      "Bash(ssh root@erp.maxdoors.uz \"sed -i ''1i user www-data;'' /etc/nginx/nginx.conf && head -5 /etc/nginx/nginx.conf\")",
+      "Bash(ssh root@erp.maxdoors.uz \"systemctl restart nginx && systemctl status nginx | head -10\")",
+      "Bash(ssh root@erp.maxdoors.uz \"ps aux | grep nginx\")",
+      "Bash(ssh root@erp.maxdoors.uz \"curl http://localhost/api/products.php\")",
+      "Bash(ssh root@erp.maxdoors.uz \"ls -la /var/www/erp.maxdoors.uz/ | grep -E ''assets|api''\")",
+      "Bash(ssh root@erp.maxdoors.uz \"curl -X POST -H ''Content-Type: application/json'' -d ''[{\"\"id\"\":1,\"\"brand\"\":\"\"TEST\"\",\"\"category\"\":\"\"Test Category\"\",\"\"productName\"\":\"\"Test Product\"\",\"\"size\"\":\"\"100x200\"\",\"\"quantity\"\":1,\"\"defectTypes\"\":[],\"\"imagePaths\"\":[]}]'' http://localhost/api/products.php\")",
+      "Bash(ssh root@erp.maxdoors.uz \"ls -la /var/www/erp.maxdoors.uz/assets/ && cat /var/www/erp.maxdoors.uz/assets/products.json\")",
+      "Bash(ssh root@erp.maxdoors.uz \"curl -X DELETE http://localhost/api/products.php && curl http://localhost/api/products.php\")",
+      "Bash(flutter clean:*)",
+      "Bash(cmd.exe /c \"dir build\\web\")"
+    ]
+  }
+}

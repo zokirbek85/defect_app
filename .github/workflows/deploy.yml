@@ -1,0 +1,77 @@
+# GitHub Actions workflow for automatic deployment
+# Uncomment and configure if you want to use GitHub Actions
+
+name: Deploy to erp.maxdoors.uz
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.16.0'
+        channel: 'stable'
+
+    - name: Install dependencies
+      run: flutter pub get
+
+    - name: Build web
+      run: flutter build web --release
+
+    - name: Create deployment package
+      run: |
+        cd build/web
+        tar -czf ../../app.tar.gz .
+        cd ../..
+
+    - name: Deploy to server
+      uses: appleboy/scp-action@master
+      with:
+        host: ${{ secrets.SERVER_IP }}
+        username: ${{ secrets.SERVER_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        source: "app.tar.gz"
+        target: "/tmp/"
+
+    - name: Extract and configure on server
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.SERVER_IP }}
+        username: ${{ secrets.SERVER_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        script: |
+          # Backup
+          if [ -d "/var/www/erp.maxdoors.uz" ] && [ "$(ls -A /var/www/erp.maxdoors.uz)" ]; then
+            sudo tar -czf /var/www/backup_$(date +%Y%m%d_%H%M%S).tar.gz -C /var/www/erp.maxdoors.uz .
+          fi
+
+          # Deploy
+          sudo mkdir -p /var/www/erp.maxdoors.uz
+          sudo rm -rf /var/www/erp.maxdoors.uz/*
+          sudo tar -xzf /tmp/app.tar.gz -C /var/www/erp.maxdoors.uz/
+          sudo chown -R www-data:www-data /var/www/erp.maxdoors.uz
+          sudo chmod -R 755 /var/www/erp.maxdoors.uz
+          rm /tmp/app.tar.gz
+
+          # Reload Nginx
+          sudo systemctl reload nginx
+
+          echo "✅ Deployment successful!"
+
+# To use this workflow:
+# 1. Enable GitHub Actions in your repository
+# 2. Add these secrets in Settings > Secrets > Actions:
+#    - SERVER_IP: 45.138.159.195
+#    - SERVER_USER: root
+#    - SSH_PRIVATE_KEY: (your private SSH key content)
+# 3. Push to main/master branch to trigger deployment
